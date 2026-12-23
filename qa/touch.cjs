@@ -4,7 +4,7 @@ main(async b=>{
   const {page,action,clean,snap,state}=await open(b,w,h,{hasTouch:true,isMobile:true,deviceScaleFactor:2});
   const tap=name=>action(name).tap();
   await tap('language');await tap('play');await tap('short');await tap('start');await state('aim');
-  const cdp=await page.context().newCDPSession(page),s=Math.min(w/1280,h/720),cx=w/2,cy=h/2;
+  const cdp=await page.context().newCDPSession(page),s=Math.max(.6,Math.min(w/1280,h/720)),cx=w/2,cy=h/2;
   const touch=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x==null?[]:[{x,y,identifier:1}]});
   await touch('touchStart',cx,cy);await touch('touchMove',cx-85*s,cy+76*s);await touch('touchCancel');await state('aim');
   assert.equal(await page.locator('#power').innerText(),'88%');

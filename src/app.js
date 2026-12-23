@@ -2,17 +2,17 @@
 (() => {
   const canvas=document.querySelector('#stage'),ui=document.querySelector('#ui'),live=document.querySelector('#live');
   const stage=theatre(canvas),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const a={scene:'home',time:0,still:reduced.matches,seat:0,level:0,c:null,f:null,lang:0,
+  const a={scene:'home',time:0,still:reduced.matches,seat:0,level:0,c:null,f:null,lang:/^es\b/i.test(navigator.language)?1:0,
     count:2,mode:'team',long:true,names:Array(8).fill(''),game:null};
   a.muted=false;a.music=true;
-  const audio=sleighBells();
+  const audio=sleighBells(),board=scoreboard(SCORES);a.online=!!board;a.initials='';
   const {screen,t,tip,label}=menus(a);
   function unlock(e){if(e.isTrusted&&!a.muted)audio.unlock()}
   addEventListener('pointerdown',unlock,{capture:true,passive:true});
   addEventListener('keydown',unlock,true);
   const active=()=>['aim','flight','landing'].includes(a.scene);
   let drag=null,last=0,debt=0,fromPause='aim',pendingHop=false,hopFinger=null,helpFrom='home';
-  let usingTab=false,dirty=true,teach=null,lessonTime=0;
+  let usingTab=false,dirty=true,teach=null,lessonTime=0,topFrom='home';
   ui.tabIndex=-1;
   function set(s,refocus=''){
     const changed=a.scene!==s;a.scene=s;document.body.dataset.scene=s;document.documentElement.lang=a.lang?'es':'en';
@@ -25,6 +25,7 @@
     const target=refocus&&ui.querySelector(`[data-action="${refocus}"]:not(:disabled)`);
     if(target&&usingTab)target.focus({preventScroll:true});else ui.focus({preventScroll:true});
     if(!changed)ui.querySelector('.sheet')?.getAnimations().forEach(n=>n.finish());
+    if(s==='initials'&&matchMedia('(hover:hover)').matches)ui.querySelector('#initials').focus();
   }
   function aim(angle,power){
     a.angle=clamp(Math.round(angle),12,66);a.power=clamp(Math.round(power),30,100);
@@ -40,7 +41,7 @@
     const initial=a.assist?a.suggestion:kind==='retry'?[a.angle,a.power]:(a.game.cup&&a.level===0?[38,76]:a.c.start);
     aim(...initial);set('aim');
   }
-  function start(){a.game=Party.make(a.mode,a.count,a.long);ready()}
+  function start(){a.game=Party.make(a.mode,a.count,a.long);a.flights=[];a.sent=null;ready()}
   function advance(kind){
     if(!a.game?.result)return;
     a.game.advance(kind);
@@ -48,20 +49,39 @@
     else ready(kind);
   }
   function burst(event){if(!a.still)a.fx.push({...event,when:a.time})}
-  function fly(){if(a.scene!=='aim'||drag)return;a.f=Sky.launch(a.c,a.angle,a.power);a.pull=null;set('flight');burst({type:'launch',x:Sky.X-30,y:Sky.Y+34});audio.play('launch')}
+  function fly(){if(a.scene!=='aim'||drag)return;a.f=Sky.launch(a.c,a.angle,a.power);a.hopAt=-1;a.pull=null;set('flight');burst({type:'launch',x:Sky.X-30,y:Sky.Y+34});audio.play('launch')}
   function hop(){if(a.scene==='flight'&&!a.f.hopped)pendingHop=true}
   function cancel(){if(!drag)return;const {angle,power,assist}=drag;drag=null;a.assist=assist;a.pull=null;document.body.classList.remove('pulling');aim(angle,power)}
   function pause(){if(active()){cancel();pendingHop=false;fromPause=a.scene;set('pause')}}
   function back(){
     if(drag){cancel();return}
     if(active()){pause();return}
-    switch(a.scene){case 'card':set('finish','card');break;case 'names':set('setup','names');break;case 'setup':set('home','play');break;case 'help':set(helpFrom,'help');break;case 'pause':set(fromPause);break;case 'confirm':set('pause','quit');break}
+    switch(a.scene){case 'card':set('finish','card');break;case 'initials':set('finish','initials');break;case 'top':set(topFrom,'top');break;case 'names':set('setup','names');break;case 'setup':set('home','play');break;case 'help':set(helpFrom,'help');break;case 'pause':set(fromPause);break;case 'confirm':set('pause','quit');break}
   }
   const adjusts={lower:[-1,0],higher:[1,0],weaker:[0,-1],stronger:[0,1]};
   function adjust(cmd){
     if(drag||a.scene!=='aim')return;
     a.assist=false;const [u,v]=adjusts[cmd];aim(a.angle+u,a.power+v);
     live.textContent=`${a.angle}°, ${a.power}%`;
+  }
+  function openTable(){
+    if(a.scene!=='top')topFrom=a.scene;
+    const asked=a.table={};set('top');
+    board.top().then(r=>({rows:r.top}),()=>({failed:true})).then(found=>{if(a.table===asked){a.table=found;if(a.scene==='top')set('top')}});
+  }
+  // The run stays here until the scoreboard has it, so a bad connection never costs a score.
+  function send(){
+    if(a.sending)return;
+    const game=a.game;a.initials=letters(ui.querySelector('#initials').value);a.note=a.initials.length<3?'short':'';
+    if(a.note){set('initials');return}
+    a.sending=true;set('initials');
+    board.post(a.initials,a.flights).then(r=>{
+      if(a.game!==game)return;
+      const {points,best,rank}=r.you;a.sent={initials:a.initials,points:+points,best:+best,rank:+rank};a.table={rows:r.top,fresh:true};
+    },e=>{a.note={422:'letters',429:'slow'}[e.status]||'offline'}).then(()=>{
+      a.sending=false;if(a.game!==game)return;
+      if(a.scene==='initials'){topFrom='finish';set(a.sent?'top':'initials')}else if(a.scene==='finish')set('finish');
+    });
   }
   function act(cmd){
     if(drag&&cmd!=='pause')return;
@@ -80,7 +100,7 @@
         change?.catch(()=>live.textContent=t('Full screen unavailable','Pantalla completa no disponible'));break;
       }
       case 'play':set('setup');break;
-      case 'team':case 'cup':a.mode=cmd;if(cmd==='cup')a.count=Math.max(2,a.count);set('setup',cmd);break;
+      case 'team':case 'cup':case 'solo':a.mode=cmd;if(cmd==='cup')a.count=Math.max(2,a.count);set('setup',cmd);break;
       case 'plus':case 'minus':a.count=clamp(a.count+(cmd==='plus'?1:-1),a.mode==='cup'?2:1,8);set('setup',cmd);break;
       case 'names':set('names');break;
       case 'saveNames':
@@ -88,6 +108,10 @@
         set('setup','names');break;
       case 'short':case 'long':a.long=cmd==='long';set('setup',cmd);break;
       case 'start':case 'rematch':start();break;
+      case 'race':a.mode='solo';start();break;
+      case 'top':openTable();break;
+      case 'initials':a.note='';set('initials');break;
+      case 'send':send();break;
       case 'assist':case 'retry':case 'pass':case 'next':advance(cmd);break;
       case 'fly':fly();break;
       case 'hop':hop();break;
@@ -113,7 +137,8 @@
   });
   function move(e){
     if(!drag||e.pointerId!==drag.id)return false;
-    const dx=(drag.x-e.clientX)/stage.scale(),dy=(e.clientY-drag.y)/stage.scale();
+    // The picture shrinks on a small screen but fingers do not, so a pull never gets more sensitive than this.
+    const reach=Math.max(stage.scale(),.6),dx=(drag.x-e.clientX)/reach,dy=(e.clientY-drag.y)/reach;
     if(dx<10||Math.hypot(dx,dy)<22){a.assist=drag.assist;a.pull=null;aim(drag.angle,drag.power);return false}
     const angle=Math.atan2(dy,dx)*180/Math.PI,power=Math.hypot(dx,dy)/1.8;
     a.assist=false;aim(angle,power);a.pull=[Math.min(180,dx),clamp(dy,0,180)];return true;
@@ -132,7 +157,7 @@
     if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
     if(e.key==='Tab'){usingTab=true;return}
     if(e.key==='Escape'){if(!e.repeat)back();return}
-    if(e.target.tagName==='INPUT')return;
+    if(e.target.tagName==='INPUT'){if(e.key==='Enter'&&a.scene==='initials'){e.preventDefault();act('send')}return}
     if(e.repeat&&[' ','Enter'].includes(e.key)){e.preventDefault();return}
     if(a.scene==='aim'&&keys[e.key]){e.preventDefault();adjust(keys[e.key]);return}
     if(e.code==='KeyH'&&a.scene==='flight'){e.preventDefault();if(!e.repeat)hop();return}
@@ -149,6 +174,7 @@
     a.time+=1/Sky.HZ;
     if(a.scene==='flight'){
       const f=a.f;if(f.ticks%2===0){a.tail.push([f.x,f.y]);if(a.tail.length>22)a.tail.shift()}
+      if(pendingHop&&!f.hopped)a.hopAt=f.ticks;
       const events=Sky.step(f,pendingHop);pendingHop=false;
       for(const e of events){
         burst(e);audio.play(e.type,e.count);
@@ -159,7 +185,7 @@
       }
       if(f.end){
         if(f.end==='snow'&&!a.game.cup)a.suggestion=Sky.coach(a.c,a.angle,a.power);
-        a.game.settle(f);a.after=0;set('landing');
+        a.game.settle(f);if(a.game.alone)a.flights.push([a.angle,a.power,a.hopAt]);a.after=0;set('landing');
       }
     }else if(a.scene==='landing'){
       a.after+=1/Sky.HZ;if(a.f.end==='gift'&&!a.lit&&a.after>.54){

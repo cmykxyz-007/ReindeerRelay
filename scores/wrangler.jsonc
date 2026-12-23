@@ -1,0 +1,14 @@
+{
+  // One scoreboard service for every game. Deploy from this folder with `npx wrangler deploy`.
+  "name": "arcade-scores",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {"bindings": [{"name": "BOARDS", "class_name": "Board"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Board"]}],
+  "ratelimits": [
+    {"name": "READS", "namespace_id": "241225", "simple": {"limit": 60, "period": 60}},
+    {"name": "POSTS", "namespace_id": "241226", "simple": {"limit": 12, "period": 60}}
+  ]
+}

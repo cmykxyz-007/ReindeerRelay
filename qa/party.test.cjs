@@ -47,3 +47,14 @@ test('Cup credits each bell even on a miss; center is worth more; winners swap w
     assert.deepEqual(g.winners().map(w=>w.seat),[best]);
   }
 });
+
+test('High score: one pilot, the same six flights, one try at each, scored like the Cup',()=>{
+  assert.ok(P.solo,'missing high-score route');
+  const g=P.make('solo',5,false),seen=[];let points=0;
+  assert.equal(g.count,1);assert.equal(g.total,6);
+  for(const deliver of [true,false,true,true,false,true]){
+    const f=shot(g,deliver);seen.push(g.now().level);points+=g.settle(f).points;g.advance('retry');
+  }
+  assert.ok(g.done);assert.deepEqual(seen,P.solo);assert.ok(points>=400);
+  assert.deepEqual(g.scores.map(s=>[s.flights,s.gifts,s.points]),[[6,4,points]]);
+});

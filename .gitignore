@@ -3,3 +3,5 @@ evidence/
 node_modules/
 *.zip
 .DS_Store
+.wrangler/
+.dev.vars

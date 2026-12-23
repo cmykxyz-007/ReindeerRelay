@@ -9,6 +9,7 @@ function icon(which){
     help:'<circle cx="12" cy="12" r="10"/><path d="M9 9c0-4.6 7-4.6 7-.6 0 2.8-4 2.6-4 5M12 17v.15"/>',
     people:'<circle cx="9" cy="8" r="4"/><path d="M2 20v-2c0-6 14-6 14 0v2M16 5a3.5 3.5 0 0 1 0 6m2 3q5 1 4 6"/>',
     cup:'<path d="M6 3h12v5c0 9-12 9-12 0ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 3v5m-5 1h10"/>',
+    star:'<path d="M12 2.5 14.5 8.5 21 9.1 16.1 13.3 17.6 19.7 12 16.3 6.4 19.7 7.9 13.3 3 9.1 9.5 8.5Z" fill="#ffcd39" stroke="#612e2c" stroke-width="1.4"/>',
     pencil:'<path d="m4 16 12-12q2-2 4 0t0 4L8 20l-5 1Zm10-9 4 4"/>',
     lang:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20"/>',
     full:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',

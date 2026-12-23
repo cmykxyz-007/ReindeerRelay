@@ -2,9 +2,11 @@
 // A pilot earns the delivery at contact. Only the handoff button changes seats.
 const Party=(()=>{
   const all=[0,1,2,3,4,5,6,7,8,9,10,11];
+  // One route for every high score, so any two runs can be compared.
+  const solo=[0,1,3,5,6,11];
   function make(mode,count,long){
-    const cup=mode==='cup';
-    const levels=cup?(long?[0,2,3,6,8,10]:[0,3,6]):long?all:[0,1,3,5,6,9,2,8].slice(0,Math.max(6,count));
+    const alone=mode==='solo',cup=alone||mode==='cup';if(alone)count=1;
+    const levels=alone?solo:cup?(long?[0,2,3,6,8,10]:[0,3,6]):long?all:[0,1,3,5,6,9,2,8].slice(0,Math.max(6,count));
     const scores=Array.from({length:count},(_,seat)=>({seat,gifts:0,bells:0,points:0,flights:0}));
     let turn=0,pilot=0,result=null;
     const total=levels.length*(cup?count:1);
@@ -34,9 +36,9 @@ const Party=(()=>{
     }
     function totals(){return scores.reduce((n,s)=>({gifts:n.gifts+s.gifts,bells:n.bells+s.bells}),{gifts:0,bells:0})}
     function winners(){const max=Math.max(...scores.map(s=>s.points));return scores.filter(s=>s.points===max)}
-    return {mode,cup,count,long,levels,scores,total,now,settle,follow,advance,totals,winners,
+    return {mode,cup,alone,count,long,levels,scores,total,now,settle,follow,advance,totals,winners,
       get done(){return turn===total},get turn(){return turn},get result(){return result}};
   }
-  return {make};
+  return {make,solo};
 })();
 if(typeof module!=='undefined')module.exports=Party;

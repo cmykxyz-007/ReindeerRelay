@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-nYNUSxAymnGudpuY/ctv2eeq9awrsYnSV1tKE8pzYJM=';style-src 'unsafe-inline';font-src data:;img-src data: blob:;connect-src 'none';base-uri 'none';object-src 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'sha256-oPte5q1HN3tPrMMregWiUaZmWRTVI+ATSYnR2C8NA2c=';style-src 'unsafe-inline';font-src data:;img-src data: blob:;connect-src 'none';base-uri 'none';object-src 'none';form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c214c"><title>Reindeer Relay</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c214c'/%3E%3Cpath d='M32 4L40 22L61 25L46 39L49 59L32 49L15 59L18 39L3 25L24 22Z' fill='%23ffdd67'/%3E%3C/svg%3E">
@@ -69,10 +69,22 @@ button.hot:focus-visible{outline-offset:9px}button.hot svg{color:#fff5c5}.home-a
 @media(max-width:360px){.setup-row .plain{min-width:44px;padding:6px}.setup-row .plain span{display:none}.setup-row .plain .icon{display:inline-block}}
 @media(max-height:365px) and (orientation:landscape){.setup-page-fit,.veil{padding-block:6px 14px}.sheet.setup{gap:6px;padding-block:9px 10px}.sheet.setup::before{display:none}.sheet.setup h2{font-size:23px;margin-top:0}.setup .desc{font-size:13px;line-height:1.18}.setup .options .option{min-height:44px;padding-block:3px}.setup .actions{margin-block:0}.sheet.setup .hot{min-height:44px;font-size:21px;padding-block:6px}}
 .winners span{display:inline-block;max-width:100%}
+
+/* High score, the initials and the public table */
+.modes{align-items:stretch}.modes .option{font-size:clamp(15px,2.3vmin,18px);line-height:1.08}.home-actions .row{width:max-content;flex-wrap:nowrap;gap:12px}
+.solo-page h2{font-size:clamp(44px,8.5vmin,70px);color:var(--pine)}.solo-page .row{gap:12px;margin-top:4px}
+.letters{width:min(100%,250px);min-height:76px;padding:10px 8px;font:400 52px/1 var(--heading);letter-spacing:.16em;text-indent:.16em;text-align:center;text-transform:uppercase;color:#183358;background:#fffdf6;border:3px solid #ae987c;border-radius:18px}.letters::placeholder{color:#8d7f6c}.letters:disabled{opacity:.6}
+.note{color:#a8152f;font-weight:1000}.note:empty{display:none}.place{font:400 clamp(20px,3.4vmin,28px)/1.1 var(--heading);color:#087669}
+.ranks{gap:4px}.ranks>div{min-height:33px;padding:0 13px;border-radius:15px}.ranks b{font:400 19px/1 var(--heading);min-width:1.4em;text-align:right;color:#006e63}.ranks strong{font:400 23px/1 var(--heading);letter-spacing:.1em}
+.board.ranks>div.me{background:linear-gradient(165deg,#078776,#036456);color:#fff}.board.ranks>.me b{color:#ffe78b}
+@media(max-width:610px) and (orientation:portrait){.modes .option{flex-direction:column;gap:3px;padding:7px 3px;min-height:64px}}
+@media(max-width:383px) and (orientation:portrait),(max-height:400px) and (orientation:landscape){.home-actions .row{gap:8px}.home-actions .row .sub{font-size:14px;padding:7px 10px;gap:.35em}}
+@media(max-height:520px) and (orientation:landscape){.ranks{grid-template-columns:minmax(0,1fr)}.ranks.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto);grid-auto-flow:column}.table-page{width:min(100%,680px)}.solo-page h2{font-size:38px}.letters{min-height:58px;font-size:38px;padding:6px}}
 </style></head>
 <body><canvas id="stage" aria-hidden="true"></canvas><main id="ui"></main><div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
 <noscript>Open this file in a web browser with JavaScript enabled. / Abre este archivo en un navegador con JavaScript activado.</noscript>
-<script>'use strict';
+<script>const SCORES='';
+'use strict';
 // Only this module advances a flight. Art, prediction and sound consume its results.
 const Sky = (() => {
   const HZ=120, DT=1/HZ, X=195, Y=445, GRAVITY=670;
@@ -171,9 +183,11 @@ if (typeof module!=='undefined') module.exports=Sky;
 // A pilot earns the delivery at contact. Only the handoff button changes seats.
 const Party=(()=>{
   const all=[0,1,2,3,4,5,6,7,8,9,10,11];
+  // One route for every high score, so any two runs can be compared.
+  const solo=[0,1,3,5,6,11];
   function make(mode,count,long){
-    const cup=mode==='cup';
-    const levels=cup?(long?[0,2,3,6,8,10]:[0,3,6]):long?all:[0,1,3,5,6,9,2,8].slice(0,Math.max(6,count));
+    const alone=mode==='solo',cup=alone||mode==='cup';if(alone)count=1;
+    const levels=alone?solo:cup?(long?[0,2,3,6,8,10]:[0,3,6]):long?all:[0,1,3,5,6,9,2,8].slice(0,Math.max(6,count));
     const scores=Array.from({length:count},(_,seat)=>({seat,gifts:0,bells:0,points:0,flights:0}));
     let turn=0,pilot=0,result=null;
     const total=levels.length*(cup?count:1);
@@ -203,10 +217,10 @@ const Party=(()=>{
     }
     function totals(){return scores.reduce((n,s)=>({gifts:n.gifts+s.gifts,bells:n.bells+s.bells}),{gifts:0,bells:0})}
     function winners(){const max=Math.max(...scores.map(s=>s.points));return scores.filter(s=>s.points===max)}
-    return {mode,cup,count,long,levels,scores,total,now,settle,follow,advance,totals,winners,
+    return {mode,cup,alone,count,long,levels,scores,total,now,settle,follow,advance,totals,winners,
       get done(){return turn===total},get turn(){return turn},get result(){return result}};
   }
-  return {make};
+  return {make,solo};
 })();
 if(typeof module!=='undefined')module.exports=Party;
 ;
@@ -652,7 +666,7 @@ function paintCard(canvas,a,label){
   const greet=tr('Merry Christmas!','¡Feliz Navidad!');
   text(greet,640,98,83,'#164783',ink,16,'Lilita','center',845);
   text(greet,640,90,83,grad(0,55,0,130,'#ffffff','#fff9e2','#fff0b4'),ink,6,'Lilita','center',845);
-  const sub=m.cup?tr(`Snow Cup   •   ${m.levels.length} rounds`,`Copa de nieve   •   ${m.levels.length} rondas`):tr(`${total.gifts} gifts delivered   •   ${total.bells} bells`,`${total.gifts} regalos entregados   •   ${total.bells} campanas`);
+  const sub=m.alone?tr(`High score   •   ${m.scores[0].points} pts`,`Récord   •   ${m.scores[0].points} pts`):m.cup?tr(`Snow Cup   •   ${m.levels.length} rounds`,`Copa de nieve   •   ${m.levels.length} rondas`):tr(`${total.gifts} gifts delivered   •   ${total.bells} bells`,`${total.gifts} regalos entregados   •   ${total.bells} campanas`);
   box(334,145,612,56,28,'#11294fed','#ffdb7b',2.5);
   text(sub,640,174,28,'#fff8ce',null,0,'Nunito','center',548);
   const gap=per===1?400:Math.min(1170/per,434),size=rows===2?.89:per===4?1.05:per===3?1.32:1.58;
@@ -969,6 +983,7 @@ function icon(which){
     help:'<circle cx="12" cy="12" r="10"/><path d="M9 9c0-4.6 7-4.6 7-.6 0 2.8-4 2.6-4 5M12 17v.15"/>',
     people:'<circle cx="9" cy="8" r="4"/><path d="M2 20v-2c0-6 14-6 14 0v2M16 5a3.5 3.5 0 0 1 0 6m2 3q5 1 4 6"/>',
     cup:'<path d="M6 3h12v5c0 9-12 9-12 0ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 3v5m-5 1h10"/>',
+    star:'<path d="M12 2.5 14.5 8.5 21 9.1 16.1 13.3 17.6 19.7 12 16.3 6.4 19.7 7.9 13.3 3 9.1 9.5 8.5Z" fill="#ffcd39" stroke="#612e2c" stroke-width="1.4"/>',
     pencil:'<path d="m4 16 12-12q2-2 4 0t0 4L8 20l-5 1Zm10-9 4 4"/>',
     lang:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20"/>',
     full:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',
@@ -990,6 +1005,25 @@ function icon(which){
 }
 
 ;
+// The public scoreboard. The download has no address for it, so that copy never goes online.
+function scoreboard(address){
+  async function ask(options){
+    const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),9000);
+    try{
+      const reply=await fetch(address,{signal:stop.signal,credentials:'omit',...options}),body=await reply.json();
+      if(!reply.ok)throw Object.assign(Error('scores '+reply.status),{status:reply.status});
+      return body;
+    }finally{clearTimeout(timer)}
+  }
+  return address?{top:()=>ask(),post:(initials,flights)=>ask({method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({initials,flights})})}:null;
+}
+// Whatever is typed, as three plain capitals. Ñ is its own letter; other accents come off.
+function letters(typed){
+  return [...typed.normalize('NFC').toUpperCase()].map(c=>c==='Ñ'?c:c.normalize('NFD')[0]).join('').replace(/[^A-ZÑ]/g,'').slice(0,3);
+}
+if(typeof module!=='undefined')module.exports={letters};
+
+;
 // English and Mexican Spanish share controls and rules. Family names are never markup.
 const safe=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function menus(a){
@@ -1009,15 +1043,17 @@ function menus(a){
   const music=()=>btn('music',t('Music: ','Música: ')+(a.music?t('On','Sí'):t('Off','No')),'plain',`aria-pressed="${a.music}"`);
   const tools=()=>`<div class="corners">${language()}${sound()}${full()}</div>`;
   function home(){
-    return `<h1 class="sr">Reindeer Relay</h1><div class="home-actions">${btn('play',icon('play')+t('Play','Jugar'),'hot')}${btn('help',icon('help')+t('How to play','Cómo jugar'),'sub')}</div>${tools()}`;
+    const help=btn('help',icon('help')+t('How to play','Cómo jugar'),'sub');
+    return `<h1 class="sr">Reindeer Relay</h1><div class="home-actions">${btn('play',icon('play')+t('Play','Jugar'),'hot')}${a.online?row(help+btn('top',icon('star')+t('Top scores','Mejores puntajes'),'sub')):help}</div>${tools()}`;
   }
   function setup(){
-    const cup=a.mode==='cup',unit=cup?t('rounds','rondas'):t('homes','casas');
-    const choices=`<div class="options">${pick('team',icon('gift')+t('Together','En equipo'),!cup)}${pick('cup',icon('cup')+t('Snow Cup','Copa de nieve'),cup)}</div>`;
-    const desc=cup?t('One flight each, with a shorter guide. Earn 100 per gift, 20 per bell and up to 50 for accuracy.','Un vuelo por turno con guía corta. Suma 100 por regalo, 20 por campana y hasta 50 por precisión.'):t('Take turns delivering gifts through the wreaths. Retry as often as you like.','Túrnense para entregar regalos por las coronas. Pueden volver a intentar sin límite.');
+    const cup=a.mode==='cup',solo=a.mode==='solo',unit=cup?t('rounds','rondas'):t('homes','casas');
+    const choices=`<div class="options modes">${pick('team',icon('gift')+t('Together','En equipo'),a.mode==='team')}${pick('cup',icon('cup')+t('Snow Cup','Copa de nieve'),cup)}${pick('solo',icon('star')+t('High score','Récord'),solo)}</div>`;
+    const desc=solo?t('Six flights, one try at each. Everyone gets the same route, so you can compare scores.','Seis vuelos, un intento en cada uno. La ruta es igual para todos, así que pueden comparar puntajes.'):cup?t('One flight each, with a shorter guide. Earn 100 per gift, 20 per bell and up to 50 for accuracy.','Un vuelo por turno con guía corta. Suma 100 por regalo, 20 por campana y hasta 50 por precisión.'):t('Take turns delivering gifts through the wreaths. Retry as often as you like.','Túrnense para entregar regalos por las coronas. Pueden volver a intentar sin límite.');
     const pilots=`<div class="setup-row"><strong>${t('Players','Jugadores')}</strong><div class="counter">${round('minus','minus',t('Remove a player','Quitar un jugador'),a.count===(cup?2:1))}<b id="count">${a.count}</b>${round('plus','plus',t('Add a player','Agregar un jugador'),a.count===8)}</div>${btn('names',`${icon('pencil')}<span>${t('Names','Nombres')}</span>`,'plain',`aria-label="${t('Names','Nombres')}"`)}</div>`;
     const sizes=`<div class="setup-row"><strong>${t('Route','Ruta')}</strong><div class="options compact">${pick('short',`${cup?3:Math.max(6,a.count)} ${unit}`,!a.long)}${pick('long',`${cup?6:12} ${unit}`,a.long)}</div></div>`;
-    return sheet(t('Your flight crew','Tu equipo de vuelo'),`${choices}<p class="desc">${desc}</p>${pilots}${sizes}<div class="actions">${back()}${btn('start',t('Start','Empezar')+icon('next'),'hot')}</div>`,'setup');
+    const scoring=`<p class="desc">${t('Earn 100 per gift, 20 per bell and up to 50 for accuracy.','Suma 100 por regalo, 20 por campana y hasta 50 por precisión.')}${a.online?t(' At the end you can post your score with three letters.',' Al final puedes publicar tu puntaje con tres letras.'):''}</p>`;
+    return sheet(t('Your flight crew','Tu equipo de vuelo'),`${choices}<p class="desc">${desc}</p>${solo?scoring:pilots+sizes}<div class="actions">${back()}${btn('start',t('Start','Empezar')+icon('next'),'hot')}</div>`,'setup');
   }
   function edit(){
     let fields='';for(let i=0;i<a.count;i++){
@@ -1049,7 +1085,7 @@ function menus(a){
   }
   function status(){
     const {seat,level,game,c}=a,cup=game.cup,roundNo=game.now().round+1;
-    const description=cup?t('Round','Ronda'):t('Home','Casa');
+    const description=game.alone?t('Flight','Vuelo'):cup?t('Round','Ronda'):t('Home','Casa');
     const who=`<div class="pilot">${disc(seat)}<div><small>${cup?`${game.scores[seat].points} pts`:t('Pilot','Piloto')}</small><strong id="who">${pilot(seat)}</strong></div></div>`;
     const route=`<div class="address"><small>${description} ${roundNo} / ${game.levels.length}</small><strong>${c.name[a.lang]}</strong></div>`;
     const wind=c.wind?`<span class="wind" aria-label="${c.wind>0?t('Tailwind','Viento a favor'):t('Headwind','Viento en contra')}">${c.wind>0?icon('wind')+' →':'← '+icon('wind')}</span>`:'';
@@ -1073,7 +1109,7 @@ function menus(a){
       const hint=advice.length?t('Next time, ','La próxima vez, ')+advice.join(t(' and ',' y '))+'.':t('Good aim! Try it again without the hop.','¡Buen tiro! Prueba otra vez sin saltar.');
       body=`<p>${hint}</p>${btn('retry',icon('repeat')+t('Try again','Reintentar'),'hot')}${row(btn('assist',icon('aim')+t('Line it up','Ajustar tiro'),'plain')+(m.count>1?btn('pass',t('Pass turn','Pasar turno')+icon('next'),'plain'):''))}`;
     }else{
-      const handoff=next?`<p class="handoff">${next.seat===q.seat?t('You’re up again','Te toca otra vez'):t('Pass to','Sigue')} ${disc(next.seat)} ${pilot(next.seat)}</p>`:'';
+      const handoff=next&&!m.alone?`<p class="handoff">${next.seat===q.seat?t('You’re up again','Te toca otra vez'):t('Pass to','Sigue')} ${disc(next.seat)} ${pilot(next.seat)}</p>`:'';
       body=pts+handoff+btn('next',(next?t('Next flight','Siguiente vuelo'):t('See results','Ver resultados'))+icon('next'),'hot');
     }
     const kicker=`<div class="overline">${a.c.name[a.lang]} &nbsp;·&nbsp; ${pilot(a.seat)}</div>`;
@@ -1084,15 +1120,39 @@ function menus(a){
     return `<div class="board">${scores.map(s=>`<div>${disc(s.seat)}<strong>${pilot(s.seat)}</strong><span>${cup?s.points+' pts':icon('gift')+s.gifts+' '+icon('bell')+s.bells}</span></div>`).join('')}</div>`;
   }
   function finish(){
-    const m=a.game,cup=m.cup,winners=m.winners(),total=m.totals();
+    const m=a.game,cup=m.cup,winners=m.winners(),total=m.totals();if(m.alone)return soloFinish();
     const title=cup?(winners.length===1?t('Snow Cup champion!','¡Ganó la Copa de nieve!'):t('It’s a tie!','¡Empate!')):t('Merry Christmas!','¡Feliz Navidad!');
     const summary=cup?(winners.length>3?'':`<p class="winners">${winners.map(s=>`<span>${pilot(s.seat)}</span>`).join(' · ')}</p>`):`<p class="summary">${icon('gift')} ${total.gifts}/${m.total} &nbsp; ${icon('bell')} ${total.bells}/${m.total*3}</p>`;
     return sheet(title,`${summary}${board()}${btn('card',icon('gift')+t('Christmas postcard','Postal de Navidad'),'plain')}<div class="actions">${round('home','home',t('Main menu','Menú principal'))}${btn('rematch',icon('repeat')+t('Play again','Otra partida'),'hot')}</div>`,'result-page',`<div class="crest">${icon(cup?'cup':'gift')}</div>`);
   }
+  function soloFinish(){
+    const m=a.game,s=m.scores[0],unsent=a.online&&!a.sent;
+    const post=unsent?btn('initials',icon('star')+t('Post my score','Publicar mi puntaje'),'hot'):'';
+    const more=(a.online?btn('top',icon('cup')+t('Top scores','Mejores puntajes'),'plain'):'')+btn('card',icon('gift')+t('Christmas postcard','Postal de Navidad'),'plain');
+    const again=btn('rematch',icon('repeat')+t('Play again','Otra partida'),unsent?'plain':'hot');
+    return sheet(`${s.points} pts`,`<p class="summary">${icon('gift')} ${s.gifts}/${m.total} &nbsp; ${icon('bell')} ${s.bells}/${m.total*3}</p>${post}${row(more)}<div class="actions">${round('home','home',t('Main menu','Menú principal'))}${again}</div>`,'result-page solo-page',`<div class="overline">${t('Your score','Tu puntaje')}</div>`);
+  }
+  const silent=()=>t('The scoreboard didn’t answer. Check your connection and try again.','La tabla no respondió. Revisa tu conexión e inténtalo de nuevo.');
+  function initials(){
+    const notes={short:t('Use three letters, A to Z.','Usa tres letras, de la A a la Z.'),letters:t('Please pick different letters.','Elige otras letras, por favor.'),slow:t('Lots of scores just arrived. Wait a minute and try again.','Llegaron muchos puntajes. Espera un minuto e inténtalo de nuevo.'),offline:silent()};
+    const busy=a.sending?'disabled':'';
+    return sheet(t('Your initials','Tus iniciales'),`<p id="public">${t('These three letters and your score go on a public list.','Estas tres letras y tu puntaje saldrán en una lista pública.')}</p><input id="initials" class="letters" maxlength="3" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="ABC" aria-label="${t('Three initials','Tres iniciales')}" aria-describedby="public note" value="${safe(a.initials)}" ${busy}><p id="note" class="note">${notes[a.note]||''}</p><div class="actions">${back()}${btn('send',a.sending?t('Sending…','Enviando…'):t('Post','Publicar')+icon('next'),'hot',busy)}</div>`,'initials-page');
+  }
+  const line=(n,who,points,me)=>`<div role="listitem" class="${me?'me':''}"><b>${n}</b><strong>${safe(who)}</strong><span>${Number(points)||0} pts</span></div>`;
+  function table(){
+    const {rows,fresh,failed}=a.table||{},you=a.sent;let list,place='';
+    if(failed)list=`<p class="failed">${silent()}</p>${btn('top',icon('repeat')+t('Try again','Reintentar'),'plain')}`;
+    else if(!rows)list=`<p>${t('Loading…','Cargando…')}</p>`;
+    else if(!rows.length)list=`<p>${t('No scores yet. Yours could be the first.','Todavía no hay puntajes. El tuyo puede ser el primero.')}</p>`;
+    else list=`<div class="board ranks ${rows.length>5?'two':''}" role="list">${rows.map((r,i)=>line(i+1,r.initials,r.points,you?.initials===r.initials)).join('')}</div>`;
+    if(fresh&&you.rank>10)list+=`<div class="board ranks" role="list">${line(you.rank,you.initials,you.best,true)}</div>`;
+    if(fresh)place=`<p class="place">${you.points<you.best?t(`Your best is still ${you.best}. You’re number ${you.rank}.`,`Tu mejor marca sigue siendo ${you.best}. Vas en el lugar ${you.rank}.`):t(`You’re number ${you.rank}!`,`¡Quedaste en el lugar ${you.rank}!`)}</p>`;
+    return sheet(t('Top scores','Mejores puntajes'),`${place}${list}<div class="actions">${back()}${btn('race',icon('play')+(fresh?t('Play again','Otra partida'):t('Play','Jugar')),'hot')}</div>`,'table-page');
+  }
   function screen(){
     switch(a.scene){
       case 'card':return `<div class="veil card-view"><section class="card-screen"><h2 class="sr">${t('Christmas postcard','Postal de Navidad')}</h2><canvas id="card" width="1600" height="1000" role="img" aria-label="${t('Merry Christmas','Feliz Navidad')}: ${a.game.scores.map(s=>safe(label(s.seat))).join(', ')}"></canvas><p>${t('Includes your nicknames. Save a picture to this device.','Incluye sus apodos. Guarda una imagen en este dispositivo.')}</p><div class="actions">${back()}${btn('download',icon('save')+t('Save postcard','Guardar postal'),'hot')}</div></section></div>`;
-      case 'home':return home();case 'setup':return setup();case 'names':return edit();case 'help':return help();
+      case 'initials':return initials();case 'top':return table();case 'home':return home();case 'setup':return setup();case 'names':return edit();case 'help':return help();
       case 'pause':return sheet(t('Paused','Pausa'),`${board()}${btn('resume',icon('play')+t('Resume','Continuar'),'hot')}${row(btn('help',t('How to play','Cómo jugar'),'plain')+btn('quit',t('End game','Salir'),'plain'))}${row(sound()+music()+language()+full())}`,'pauses');
       case 'confirm':return sheet(t('End this game?','¿Terminar la partida?'),`<p>${t('This round and your scores will be lost.','Se perderán la ronda y los puntos.')}</p>${btn('resume',t('Keep playing','Seguir jugando'),'hot')}${btn('confirm',t('End game','Terminar'),'plain')}`);
       case 'aim':case 'flight':case 'landing':return status();
@@ -1107,17 +1167,17 @@ function menus(a){
 (() => {
   const canvas=document.querySelector('#stage'),ui=document.querySelector('#ui'),live=document.querySelector('#live');
   const stage=theatre(canvas),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const a={scene:'home',time:0,still:reduced.matches,seat:0,level:0,c:null,f:null,lang:0,
+  const a={scene:'home',time:0,still:reduced.matches,seat:0,level:0,c:null,f:null,lang:/^es\b/i.test(navigator.language)?1:0,
     count:2,mode:'team',long:true,names:Array(8).fill(''),game:null};
   a.muted=false;a.music=true;
-  const audio=sleighBells();
+  const audio=sleighBells(),board=scoreboard(SCORES);a.online=!!board;a.initials='';
   const {screen,t,tip,label}=menus(a);
   function unlock(e){if(e.isTrusted&&!a.muted)audio.unlock()}
   addEventListener('pointerdown',unlock,{capture:true,passive:true});
   addEventListener('keydown',unlock,true);
   const active=()=>['aim','flight','landing'].includes(a.scene);
   let drag=null,last=0,debt=0,fromPause='aim',pendingHop=false,hopFinger=null,helpFrom='home';
-  let usingTab=false,dirty=true,teach=null,lessonTime=0;
+  let usingTab=false,dirty=true,teach=null,lessonTime=0,topFrom='home';
   ui.tabIndex=-1;
   function set(s,refocus=''){
     const changed=a.scene!==s;a.scene=s;document.body.dataset.scene=s;document.documentElement.lang=a.lang?'es':'en';
@@ -1130,6 +1190,7 @@ function menus(a){
     const target=refocus&&ui.querySelector(`[data-action="${refocus}"]:not(:disabled)`);
     if(target&&usingTab)target.focus({preventScroll:true});else ui.focus({preventScroll:true});
     if(!changed)ui.querySelector('.sheet')?.getAnimations().forEach(n=>n.finish());
+    if(s==='initials'&&matchMedia('(hover:hover)').matches)ui.querySelector('#initials').focus();
   }
   function aim(angle,power){
     a.angle=clamp(Math.round(angle),12,66);a.power=clamp(Math.round(power),30,100);
@@ -1145,7 +1206,7 @@ function menus(a){
     const initial=a.assist?a.suggestion:kind==='retry'?[a.angle,a.power]:(a.game.cup&&a.level===0?[38,76]:a.c.start);
     aim(...initial);set('aim');
   }
-  function start(){a.game=Party.make(a.mode,a.count,a.long);ready()}
+  function start(){a.game=Party.make(a.mode,a.count,a.long);a.flights=[];a.sent=null;ready()}
   function advance(kind){
     if(!a.game?.result)return;
     a.game.advance(kind);
@@ -1153,20 +1214,39 @@ function menus(a){
     else ready(kind);
   }
   function burst(event){if(!a.still)a.fx.push({...event,when:a.time})}
-  function fly(){if(a.scene!=='aim'||drag)return;a.f=Sky.launch(a.c,a.angle,a.power);a.pull=null;set('flight');burst({type:'launch',x:Sky.X-30,y:Sky.Y+34});audio.play('launch')}
+  function fly(){if(a.scene!=='aim'||drag)return;a.f=Sky.launch(a.c,a.angle,a.power);a.hopAt=-1;a.pull=null;set('flight');burst({type:'launch',x:Sky.X-30,y:Sky.Y+34});audio.play('launch')}
   function hop(){if(a.scene==='flight'&&!a.f.hopped)pendingHop=true}
   function cancel(){if(!drag)return;const {angle,power,assist}=drag;drag=null;a.assist=assist;a.pull=null;document.body.classList.remove('pulling');aim(angle,power)}
   function pause(){if(active()){cancel();pendingHop=false;fromPause=a.scene;set('pause')}}
   function back(){
     if(drag){cancel();return}
     if(active()){pause();return}
-    switch(a.scene){case 'card':set('finish','card');break;case 'names':set('setup','names');break;case 'setup':set('home','play');break;case 'help':set(helpFrom,'help');break;case 'pause':set(fromPause);break;case 'confirm':set('pause','quit');break}
+    switch(a.scene){case 'card':set('finish','card');break;case 'initials':set('finish','initials');break;case 'top':set(topFrom,'top');break;case 'names':set('setup','names');break;case 'setup':set('home','play');break;case 'help':set(helpFrom,'help');break;case 'pause':set(fromPause);break;case 'confirm':set('pause','quit');break}
   }
   const adjusts={lower:[-1,0],higher:[1,0],weaker:[0,-1],stronger:[0,1]};
   function adjust(cmd){
     if(drag||a.scene!=='aim')return;
     a.assist=false;const [u,v]=adjusts[cmd];aim(a.angle+u,a.power+v);
     live.textContent=`${a.angle}°, ${a.power}%`;
+  }
+  function openTable(){
+    if(a.scene!=='top')topFrom=a.scene;
+    const asked=a.table={};set('top');
+    board.top().then(r=>({rows:r.top}),()=>({failed:true})).then(found=>{if(a.table===asked){a.table=found;if(a.scene==='top')set('top')}});
+  }
+  // The run stays here until the scoreboard has it, so a bad connection never costs a score.
+  function send(){
+    if(a.sending)return;
+    const game=a.game;a.initials=letters(ui.querySelector('#initials').value);a.note=a.initials.length<3?'short':'';
+    if(a.note){set('initials');return}
+    a.sending=true;set('initials');
+    board.post(a.initials,a.flights).then(r=>{
+      if(a.game!==game)return;
+      const {points,best,rank}=r.you;a.sent={initials:a.initials,points:+points,best:+best,rank:+rank};a.table={rows:r.top,fresh:true};
+    },e=>{a.note={422:'letters',429:'slow'}[e.status]||'offline'}).then(()=>{
+      a.sending=false;if(a.game!==game)return;
+      if(a.scene==='initials'){topFrom='finish';set(a.sent?'top':'initials')}else if(a.scene==='finish')set('finish');
+    });
   }
   function act(cmd){
     if(drag&&cmd!=='pause')return;
@@ -1185,7 +1265,7 @@ function menus(a){
         change?.catch(()=>live.textContent=t('Full screen unavailable','Pantalla completa no disponible'));break;
       }
       case 'play':set('setup');break;
-      case 'team':case 'cup':a.mode=cmd;if(cmd==='cup')a.count=Math.max(2,a.count);set('setup',cmd);break;
+      case 'team':case 'cup':case 'solo':a.mode=cmd;if(cmd==='cup')a.count=Math.max(2,a.count);set('setup',cmd);break;
       case 'plus':case 'minus':a.count=clamp(a.count+(cmd==='plus'?1:-1),a.mode==='cup'?2:1,8);set('setup',cmd);break;
       case 'names':set('names');break;
       case 'saveNames':
@@ -1193,6 +1273,10 @@ function menus(a){
         set('setup','names');break;
       case 'short':case 'long':a.long=cmd==='long';set('setup',cmd);break;
       case 'start':case 'rematch':start();break;
+      case 'race':a.mode='solo';start();break;
+      case 'top':openTable();break;
+      case 'initials':a.note='';set('initials');break;
+      case 'send':send();break;
       case 'assist':case 'retry':case 'pass':case 'next':advance(cmd);break;
       case 'fly':fly();break;
       case 'hop':hop();break;
@@ -1218,7 +1302,8 @@ function menus(a){
   });
   function move(e){
     if(!drag||e.pointerId!==drag.id)return false;
-    const dx=(drag.x-e.clientX)/stage.scale(),dy=(e.clientY-drag.y)/stage.scale();
+    // The picture shrinks on a small screen but fingers do not, so a pull never gets more sensitive than this.
+    const reach=Math.max(stage.scale(),.6),dx=(drag.x-e.clientX)/reach,dy=(e.clientY-drag.y)/reach;
     if(dx<10||Math.hypot(dx,dy)<22){a.assist=drag.assist;a.pull=null;aim(drag.angle,drag.power);return false}
     const angle=Math.atan2(dy,dx)*180/Math.PI,power=Math.hypot(dx,dy)/1.8;
     a.assist=false;aim(angle,power);a.pull=[Math.min(180,dx),clamp(dy,0,180)];return true;
@@ -1237,7 +1322,7 @@ function menus(a){
     if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
     if(e.key==='Tab'){usingTab=true;return}
     if(e.key==='Escape'){if(!e.repeat)back();return}
-    if(e.target.tagName==='INPUT')return;
+    if(e.target.tagName==='INPUT'){if(e.key==='Enter'&&a.scene==='initials'){e.preventDefault();act('send')}return}
     if(e.repeat&&[' ','Enter'].includes(e.key)){e.preventDefault();return}
     if(a.scene==='aim'&&keys[e.key]){e.preventDefault();adjust(keys[e.key]);return}
     if(e.code==='KeyH'&&a.scene==='flight'){e.preventDefault();if(!e.repeat)hop();return}
@@ -1254,6 +1339,7 @@ function menus(a){
     a.time+=1/Sky.HZ;
     if(a.scene==='flight'){
       const f=a.f;if(f.ticks%2===0){a.tail.push([f.x,f.y]);if(a.tail.length>22)a.tail.shift()}
+      if(pendingHop&&!f.hopped)a.hopAt=f.ticks;
       const events=Sky.step(f,pendingHop);pendingHop=false;
       for(const e of events){
         burst(e);audio.play(e.type,e.count);
@@ -1264,7 +1350,7 @@ function menus(a){
       }
       if(f.end){
         if(f.end==='snow'&&!a.game.cup)a.suggestion=Sky.coach(a.c,a.angle,a.power);
-        a.game.settle(f);a.after=0;set('landing');
+        a.game.settle(f);if(a.game.alone)a.flights.push([a.angle,a.power,a.hopAt]);a.after=0;set('landing');
       }
     }else if(a.scene==='landing'){
       a.after+=1/Sky.HZ;if(a.f.end==='gift'&&!a.lit&&a.after>.54){

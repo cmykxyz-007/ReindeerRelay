@@ -21,7 +21,7 @@ function paintCard(canvas,a,label){
   const greet=tr('Merry Christmas!','¡Feliz Navidad!');
   text(greet,640,98,83,'#164783',ink,16,'Lilita','center',845);
   text(greet,640,90,83,grad(0,55,0,130,'#ffffff','#fff9e2','#fff0b4'),ink,6,'Lilita','center',845);
-  const sub=m.cup?tr(`Snow Cup   •   ${m.levels.length} rounds`,`Copa de nieve   •   ${m.levels.length} rondas`):tr(`${total.gifts} gifts delivered   •   ${total.bells} bells`,`${total.gifts} regalos entregados   •   ${total.bells} campanas`);
+  const sub=m.alone?tr(`High score   •   ${m.scores[0].points} pts`,`Récord   •   ${m.scores[0].points} pts`):m.cup?tr(`Snow Cup   •   ${m.levels.length} rounds`,`Copa de nieve   •   ${m.levels.length} rondas`):tr(`${total.gifts} gifts delivered   •   ${total.bells} bells`,`${total.gifts} regalos entregados   •   ${total.bells} campanas`);
   box(334,145,612,56,28,'#11294fed','#ffdb7b',2.5);
   text(sub,640,174,28,'#fff8ce',null,0,'Nunito','center',548);
   const gap=per===1?400:Math.min(1170/per,434),size=rows===2?.89:per===4?1.05:per===3?1.32:1.58;
