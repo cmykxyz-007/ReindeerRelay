@@ -8,10 +8,14 @@ Pull back, let go, and fly your reindeer through the wreath to deliver the gift.
 
 ## Play
 
+**[Play in your browser](https://cmykxyz-007.github.io/ReindeerRelay/)** on a phone, tablet or computer. There is nothing to install.
+
+To keep a copy that works without internet:
+
 1. Open [Reindeer Relay.html](Reindeer%20Relay.html) and choose **Download raw file**.
 2. Double-click the downloaded file. It opens in your web browser.
 
-It needs no internet, account or installation. A laptop or desktop works best; a phone may only preview the file.
+The download needs no account or installation. It is meant for a laptop or desktop; a phone may only preview it.
 
 [START HERE.txt](START%20HERE.txt) covers the controls and both ways to play. También incluye las instrucciones en español.
 
