@@ -1,0 +1,15 @@
+/* After the route: a festive town, and a screen-local keepsake. */
+.greeting .veil{background:linear-gradient(90deg,#0713388e,#142d5736 47%,#0f28570e)}.greeting .result-page{margin-left:max(3vw,calc(50vw - 555px));width:min(46vw,534px);gap:clamp(12px,2.35vmin,22px)}.greeting .sheet .hot{font-size:clamp(22px,3.8vmin,30px);padding-inline:22px}.greeting .crest{width:52px;height:52px;font-size:25px}.receipt .handoff{overflow-wrap:anywhere}.card-screen{margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:100%;text-align:center}.card-screen p{color:white;font-size:16px;text-shadow:0 2px 5px #051332}.card-screen .actions{gap:22px;flex-wrap:wrap}.card-screen .hot{font-size:24px}.card-screen canvas{width:min(89vw,1050px,calc((100dvh - 195px)*1.6));min-width:min(75vw,380px);aspect-ratio:8/5;display:block;border-radius:14px;box-shadow:0 14px 44px #071237ba}.card-screen .actions .hot{min-width:0}.card-view{background:#061438bd}
+@media(max-width:950px),(max-height:520px){.greeting .veil{background:#07143898}.greeting .result-page{width:min(100%,550px);margin:auto}.greeting .board{font-size:16px}.greeting .sheet .hot{font-size:21px}.card-screen p{font-size:14px}.card-screen .actions .hot{font-size:20px;padding:8px 16px;min-height:48px}.card-screen .actions{gap:13px}}
+@media(max-height:620px){.greeting .crest{display:none}.greeting .result-page{gap:12px}.card-screen{gap:8px}.card-screen canvas{width:min(76vw,calc((100dvh - 152px)*1.6));min-width:230px}}
+
+@media(min-height:521px) and (max-height:820px){
+ .result-page:has(.board>div:nth-child(6)) .crest{display:none}
+ .greeting .result-page:has(.board>div:nth-child(6)){padding-block:22px;gap:11px}
+ .result-page:has(.board>div:nth-child(6)) .board{gap:4px}
+ .result-page:has(.board>div:nth-child(6)) .board>div{min-height:32px}
+}
+@media(min-width:610px) and (max-height:635px){
+ .greeting .result-page:has(.board>div:nth-child(6)){margin:auto;width:min(100%,690px)}
+ .result-page:has(.board>div:nth-child(6)) .board{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:19px}
+}

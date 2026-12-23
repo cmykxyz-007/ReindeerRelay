@@ -1,0 +1,4 @@
+# The game page carries a hash of its own script, so a rebuild needs the same line endings everywhere.
+* text=auto eol=lf
+*.ttf binary
+*.jpg binary

@@ -1,0 +1,12 @@
+/* Picture-first lesson, then the tightest supported screens. */
+.sheet.guide-page{width:min(100%,664px);gap:clamp(12px,2.3vmin,18px)}#lesson{width:100%;aspect-ratio:64/21;display:block;border-radius:16px;border:3px solid #17375c}
+.guide-page .guide{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:center;width:100%}.guide-page .guide>div{flex-direction:column;align-items:center;gap:8px}.guide-page .guide span{width:42px;height:42px;border-radius:15px}.guide-page .guide p{font-size:clamp(14px,2.2vmin,16px)}
+.guide-page .keys{width:100%;font-size:clamp(13px,2.1vmin,15px);padding-top:10px}
+@media(max-width:610px) and (orientation:portrait){.guide-page .guide{grid-template-columns:minmax(0,1fr);text-align:left;gap:10px}.guide-page .guide>div{flex-direction:row;align-items:flex-start;gap:12px}}
+@media(max-height:520px) and (orientation:landscape){
+ .sheet.guide-page{width:min(100%,760px);grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;column-gap:20px;gap:9px 20px}.guide-page h2,.guide-page .keys,.guide-page>button{grid-column:1/-1}
+ .guide-page .guide{grid-template-columns:minmax(0,1fr);text-align:left;gap:6px}.guide-page .guide>div{flex-direction:row;align-items:flex-start;gap:9px}.guide-page .guide span{width:30px;height:30px;border-radius:11px;font-size:16px}.guide-page .guide p{font-size:13px;line-height:1.22}.guide-page .guide strong{margin-bottom:0}
+}
+@media(max-width:360px){.setup-row .plain{min-width:44px;padding:6px}.setup-row .plain span{display:none}.setup-row .plain .icon{display:inline-block}}
+@media(max-height:365px) and (orientation:landscape){.setup-page-fit,.veil{padding-block:6px 14px}.sheet.setup{gap:6px;padding-block:9px 10px}.sheet.setup::before{display:none}.sheet.setup h2{font-size:23px;margin-top:0}.setup .desc{font-size:13px;line-height:1.18}.setup .options .option{min-height:44px;padding-block:3px}.setup .actions{margin-block:0}.sheet.setup .hot{min-height:44px;font-size:21px;padding-block:6px}}
+.winners span{display:inline-block;max-width:100%}

@@ -1,0 +1,56 @@
+REINDEER RELAY
+==============
+
+START
+1. If this came as a ZIP file, extract it first (Windows: right-click, Extract All).
+2. Double-click "Reindeer Relay.html". It opens in your web browser.
+   No internet, account or installation needed. A laptop or desktop works best.
+3. Press Play, choose how many players, then press Start.
+
+FIRST FLIGHT
+In "Together", the first house is already lined up. Just press Fly!
+After that, pull left and down anywhere in the sky and let go.
+Fly through the wreath to deliver the gift. Bells are a bonus.
+Too low? Tap the sky once in midair, or press Hop!
+
+TWO WAYS TO PLAY
+Together   1 to 8 players share one route. Retry as often as you like.
+           After a miss, "Line it up" sets a shot that works.
+Snow Cup   2 to 8 players, one flight each per round. Highest score wins.
+
+KEYBOARD
+Arrow keys: aim      Space: fly or hop      Esc: pause
+
+GOOD TO KNOW
+The game does not save. Closing or refreshing the page ends the game and
+clears the names. To keep a memory, finish a game, choose "Christmas postcard"
+and press "Save postcard".
+
+
+ESPAÑOL
+=======
+
+INICIO
+1. Si llegó como archivo ZIP, extráelo primero (Windows: clic derecho, Extraer todo).
+2. Haz doble clic en "Reindeer Relay.html". Se abre en tu navegador.
+   No necesita internet, cuenta ni instalación. Funciona mejor en una computadora.
+3. Pulsa "Español" y luego Jugar. Elige cuántos juegan y pulsa Empezar.
+
+PRIMER VUELO
+En "En equipo", la primera casa ya está apuntada. Solo pulsa ¡Vuela!
+Después, jala a la izquierda y abajo en cualquier parte del cielo y suelta.
+Cruza la corona para entregar el regalo. Las campanas son un extra.
+¿Vas bajo? Toca el cielo una vez en pleno vuelo o pulsa ¡Salta!
+
+DOS FORMAS DE JUGAR
+En equipo       De 1 a 8 jugadores comparten una ruta. Reintenten sin límite.
+                Si fallas, "Ajustar tiro" prepara un tiro que sí llega.
+Copa de nieve   De 2 a 8 jugadores, un vuelo por ronda. Gana quien sume más.
+
+TECLADO
+Flechas: apuntar      Espacio: volar o saltar      Esc: pausar
+
+BUENO SABERLO
+El juego no guarda la partida. Al cerrar o recargar la página se pierden la
+partida y los nombres. Para guardar un recuerdo, termina una partida, elige
+"Postal de Navidad" y pulsa "Guardar postal".

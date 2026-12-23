@@ -1,0 +1,5 @@
+# Screenshots and reports written by the checks in qa/
+evidence/
+node_modules/
+*.zip
+.DS_Store
