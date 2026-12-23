@@ -18,8 +18,8 @@ const html=`<!doctype html>
 <body><canvas id="stage" aria-hidden="true"></canvas><main id="ui"></main><div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
 <noscript>Open this file in a web browser with JavaScript enabled. / Abre este archivo en un navegador con JavaScript activado.</noscript>
 <script>${js}</script>
-<!-- Original drawings & music for Reindeer Relay. Bundled typeface licenses follow. -->
-<template id="notices">${['lilita','nunito'].map(f=>read('assets/'+f+'-license.txt').replace(/&/g,'&amp;').replace(/</g,'&lt;')).join('\n\n')}</template>
+<!-- Reindeer Relay, its drawings and its music are under the MIT License. The two fonts keep their own licenses, which follow it. -->
+<template id="notices">${['LICENSE','assets/lilita-license.txt','assets/nunito-license.txt'].map(f=>read(f).replace(/&/g,'&amp;').replace(/</g,'&lt;')).join('\n\n')}</template>
 </body></html>\n`;
 const out=path.resolve(process.argv[2]||path.join(__dirname,'Reindeer Relay.html'));
 fs.writeFileSync(out,html);console.log(out,Buffer.byteLength(html),'bytes',sha(html));

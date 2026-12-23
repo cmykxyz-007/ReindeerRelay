@@ -21,6 +21,8 @@ The code is in `src/`. Run `node build.cjs` to rebuild the game file. It needs N
 
 `node --test qa/*.test.cjs` checks the game rules. The browser checks in `qa/` also need [Playwright](https://playwright.dev), for example `node qa/slice.cjs`.
 
-## Fonts
+## License
 
-Lilita One and Nunito, under the SIL Open Font License 1.1. See [Font licenses.txt](Font%20licenses.txt).
+The game, its drawings and its music are under the [MIT License](LICENSE). Use, change and share them freely, as long as you keep the copyright and license text with your copy.
+
+The two fonts, Lilita One and Nunito, stay under the SIL Open Font License 1.1. See [Font licenses.txt](Font%20licenses.txt).
